@@ -1,0 +1,9 @@
+{
+  "id": "branch-vault",
+  "name": "Branch Vault",
+  "version": "0.1.0",
+  "minAppVersion": "1.11.4",
+  "description": "Synchronize vault files with a GitHub branch on desktop and mobile.",
+  "author": "Branch Vault contributors",
+  "isDesktopOnly": false
+}
