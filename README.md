@@ -1,54 +1,64 @@
 # Branch Vault
 
-One plugin for two-way synchronization between a local Obsidian vault and an existing branch on github.com. Install it on macOS and iOS. Each device connects directly to GitHub over HTTPS, so the Mac can be off when the iPhone syncs. Requires Obsidian 1.11.4 or newer.
+Sync your Obsidian notes and attachments with a GitHub branch from macOS or iPhone. Each device connects directly to GitHub, so your Mac can be off while your iPhone syncs.
 
-## Network and account requirements
+**Requires Obsidian 1.11.4 or newer and an existing branch on GitHub.com.** You can run Branch Vault on iPhone only and keep your current Git client on Mac. Point both at the same repository, branch, and vault folder. Use one sync tool per local vault.
 
-Branch Vault requires a GitHub account and a repository-scoped GitHub token. The plugin sends the token, vault paths and file content in the configured sync scope to `https://api.github.com` to read and update the selected branch. The token stays in Obsidian's local secret store between requests. Branch Vault has no telemetry, ads, or additional backend.
+## 1. Install the plugin
 
-## Before switching
+**Mac** — Download `main.js` and `manifest.json` from the [GitHub releases](https://github.com/careock/branch-vault/releases) or use the files from the plugin ZIP. Put both in `.obsidian/plugins/branch-vault/` inside your vault. Reopen Obsidian and enable **Branch Vault** under **Settings → Community plugins**.
 
-1. Keep a copy of the Mac vault and any iPhone notes that never reached GitHub. Start with a test vault and test branch to verify your installation.
-2. Disable both existing Git sync plugins on both devices. Pause or disconnect Obsidian Sync for the same vault before running Branch Vault. Use a local vault outside iCloud Drive or other file-sync folders.
-3. Identify the existing GitHub branch and folder holding the notes. Use an initialized repository and a branch that allows direct commits. GitHub.com is the supported provider. Use a private repository if the notes are private.
+**iPhone** — Place the same two files in `.obsidian/plugins/branch-vault/` inside a local iPhone vault, then reopen Obsidian and enable the plugin under **Community plugins**. If the vault already uses Obsidian Sync, you can transfer the plugin from Mac by enabling community-plugin syncing under **Sync → Vault configuration sync** on both devices. Once the plugin appears on iPhone, disconnect that local vault from Obsidian Sync before running Branch Vault. See [Obsidian’s configuration sync guide](https://obsidian.md/help/sync/settings).
 
-## Install
+## 2. Create a GitHub token
 
-**On the Mac:** Create `branch-vault` inside the vault's `.obsidian/plugins/` directory and copy the release's `main.js` and `manifest.json` into it. Reopen Obsidian and enable **Branch Vault** in **Settings → Community plugins**. Once Obsidian approves the listing, you can install it from the Community plugins browser on either device.
+Start with a private test repository and a test vault. The branch must already have at least one commit and allow direct updates.
 
-**On iOS:** The same folder must be in the local iPhone vault's `.obsidian/plugins/` directory. If you already have both devices connected to the same Obsidian Sync vault, you can stage the installation with Sync:
+1. Open [New fine-grained personal access token](https://github.com/settings/personal-access-tokens/new).
+2. Under **Resource owner**, choose the account or organization that owns the repository.
+3. Under **Repository access**, choose **Only select repositories** and select your vault repository.
+4. Under **Repository permissions**, set **Contents** to **Read and write**.
+5. Generate and copy the token. In Obsidian, open **Settings → Branch Vault → GitHub token**, create a secret with the token as its value, and select that secret.
 
-1. Install the folder on the Mac. Leave the two old sync plugins disabled and leave Branch Vault unconfigured during staging.
-2. In Obsidian's **Settings → Sync → Vault configuration sync**, enable community-plugin syncing on both devices. Let Sync finish, then fully quit and reopen Obsidian on the iPhone. Check that Branch Vault appears in **Community plugins**.
-3. Disconnect the remote Obsidian Sync vault on both devices before running Branch Vault. This leaves the local vault copies in place. If plugin syncing doesn't transfer the manual install, copy the folder into the local iPhone vault with a file manager that can write hidden paths. Confirm both files are in the plugin directory before enabling it.
+## 3. Connect your vault and test sync
 
-Official documentation: [Obsidian configuration sync](https://obsidian.md/help/sync/settings).
+| Branch Vault setting | What to enter |
+| --- | --- |
+| **GitHub repository** | The repository in `owner/repo` format, such as `octocat/obsidian-notes` |
+| **Branch** | The exact name of the existing branch, such as `main` |
+| **Repository folder** | A path such as `notes` if the vault lives in a subfolder. Leave blank for the repository root. |
+| **GitHub token** | The Obsidian secret you selected in step 2 |
 
-## Connect both devices
+Add a test note to GitHub, then tap **Sync now** and confirm the note appears in Obsidian. Edit it in Obsidian, sync again, and confirm the edit appears in a GitHub commit. Once manual sync works, you can enable **Automatic sync**. On iPhone, it runs while Obsidian is active.
 
-1. In GitHub, create a [fine-grained personal access token](https://github.com/settings/personal-access-tokens/new) limited to your vault repository with **Repository permissions → Contents → Read and write**. The notice for a denied request may reflect organization approval or branch rules. Use a separate token per device if you want to revoke either device independently.
-2. In **Settings → Branch Vault**, enter the same repository, branch and optional repository folder on both devices. Select or create a secret for the token on each device. Obsidian stores the token in its local secret store.
-3. On the Mac, run **Branch Vault: Sync now**. Then run it on the iPhone. The first run imports remote-only files, uploads local-only files and flags differing files at the same path. A blank repository folder means every supported visible file at the repository root is in scope, including files like `README.md`. Set the folder if the repo also contains unrelated material.
-4. Create a test note on the iPhone, sync, then confirm it arrives on the Mac. Edit it on the Mac and verify the change comes back to the phone. Once both directions work, optionally choose an automatic sync interval. iOS sync requires Obsidian to be open. Use the command palette or ribbon for an immediate sync.
+Before connecting an existing vault, back up both copies. The first sync downloads GitHub-only files, uploads vault-only files, and flags files that differ at the same path. A blank **Repository folder** includes supported files at the root, including files such as `README.md`.
+
+## Sync with one shortcut
+
+Press **Cmd+Shift+G** on Mac or **Ctrl+Shift+G** on Windows/Linux to run **Branch Vault: Sync now**. It checks GitHub for changes, pulls incoming files, and pushes local changes in one run, using the same sync logic as the timer. To change the shortcut, search for **Branch Vault: Sync now** under **Settings → Hotkeys**.
 
 ## Conflicts and deletions
 
-**Review sync issues** lists changes that need attention. Compare the local file with its version on GitHub before choosing **Keep vault** or **Keep GitHub**. A confirmation applies only that resolution, and the plugin rechecks both versions before applying it. If you edit both copies to identical content, the next sync records the shared version automatically. GitHub keeps prior committed versions. Save a separate local copy before choosing GitHub if you want to preserve an uncommitted edit.
+Open **Review sync issues** to see conflicts. Compare the two versions before choosing **Keep vault** or **Keep GitHub**. Branch Vault rechecks both versions before applying your choice.
 
-Deletion sync is off by default. When enabled, proven deletions propagate after the file has a common version in the device's history. Incoming deletions go to the vault trash. Renames are a new path and a deletion, so the old path can remain when deletion sync is off. Folder/file and filename spelling collisions require manual cleanup.
+**Sync deletions** is off by default. When enabled, a deletion can propagate once the device has recorded a shared version. Incoming deletions go to Obsidian’s trash. A rename is treated as an addition and a deletion, so the old path can remain when deletion sync is off.
 
-GitHub receives visible files in scope, including non-Markdown notes and binary attachments up to 20 MiB. Dotfiles and dot-directories, including `.obsidian` and `.git`, are excluded. The plugin does not apply Git attributes, Git LFS, or ignore patterns. Git symlinks and submodules are skipped. The plugin exits on truncated GitHub trees and updates the branch without a force push.
+## Troubleshooting
 
-## Verification
+| What you see | What to check |
+| --- | --- |
+| **GitHub could not find the repository, branch, or object** | Confirm the repository and branch on GitHub. For a private repo, GitHub can also return 404 when the token lacks access. Check the token’s resource owner and selected repository, then confirm Branch Vault is using the matching secret. |
+| **GitHub denied access** | Check token expiry, **Contents → Read and write**, any organization approval, and rules that restrict direct updates to the branch. |
+| **GitHub reported a conflict** | Give an empty repository an initial commit. If another device just pushed, retry sync. |
 
-Run the offline integration suite with a recent Node.js release:
+## File scope and privacy
 
-```sh
-node --test test-sync.cjs
-```
+Branch Vault syncs visible files in the selected folder, including binary attachments up to 20 MiB per file. It skips dotfiles and hidden directories such as `.obsidian` and `.git`, along with symlinks and submodules. It does not apply `.gitignore`, Git attributes, or Git LFS. It stops on incomplete GitHub trees and updates the branch without force-pushing.
 
-The suite simulates two independent vaults and the GitHub REST API. Actual Obsidian iOS and macOS installations and your live repository still need a device smoke test.
+The plugin sends the token, file paths, and file contents in scope directly to `api.github.com`. It keeps the token in Obsidian’s local secret store between requests and has no separate backend or telemetry.
 
-## License
+## Development
+
+Run `node --test test-sync.cjs` from the plugin source directory. The integration suite uses two simulated vaults and a mock GitHub API. Use the test above to verify a live installation.
 
 MIT. See [LICENSE](LICENSE).

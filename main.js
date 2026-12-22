@@ -144,7 +144,12 @@ class BranchVault extends Plugin {
     this.saveQueue = Promise.resolve();
     this.addSettingTab(new Settings(this.app, this));
     this.addRibbonIcon("refresh-cw", "Branch Vault: Sync now", () => this.run());
-    this.addCommand({ id: "sync-now", name: "Sync now", callback: () => this.run() });
+    this.addCommand({
+      id: "sync-now",
+      name: "Sync now",
+      hotkeys: [{ modifiers: ["Mod", "Shift"], key: "G" }],
+      callback: () => this.run()
+    });
     this.addCommand({ id: "review", name: "Review sync issues", callback: () => this.review() });
     this.app.workspace.onLayoutReady(() => {
       if (this.closed) return;

@@ -3,7 +3,7 @@
   "name": "Branch Vault",
   "version": "0.1.0",
   "minAppVersion": "1.11.4",
-  "description": "Synchronize vault files with a GitHub branch on desktop and mobile.",
+  "description": "Sync notes and attachments with a GitHub branch on desktop and mobile, and review conflicts before choosing which version to keep.",
   "author": "Branch Vault contributors",
   "isDesktopOnly": false
 }
